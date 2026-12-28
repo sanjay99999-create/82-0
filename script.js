@@ -384,6 +384,15 @@ function assignPlayer(position) {
     activePlayer = null;
 
     renderLineup();
+    if (previousPosition) {
+        renderPlayerRows();
+        spinButton.disabled = false;
+        spinButton.textContent = "SPIN AGAIN";
+        document.getElementById("lineupInstruction").textContent =
+            `${playerName} moved to ${position}; ${previousPosition} is open. Choose another player below to fill it.`;
+        return;
+    }
+
     const hero = document.querySelector(".hero");
     hero.appendChild(document.getElementById("homeLineup"));
     document.getElementById("playerSection")?.remove();
@@ -393,9 +402,7 @@ function assignPlayer(position) {
     spinButton.textContent = full ? "STARTING FIVE COMPLETE" : "SPIN AGAIN";
     document.getElementById("lineupInstruction").textContent = full
         ? "Your starting five is locked in."
-        : previousPosition
-            ? `${playerName} moved to ${position}; ${previousPosition} is open. Spin again to choose another player for that slot.`
-            : "Spin again for a roster, or click a filled eligible slot to move that player and open their old position.";
+        : "Spin again for a roster, or click a filled eligible slot to move that player and open their old position.";
     document.querySelector(".hero").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -591,7 +598,31 @@ function renderLineupProjection(filled) {
             <p class="projection-validation">Trained on ${Number(winModel.training_team_seasons).toLocaleString()} team-seasons from ${winModel.training_seasons?.[0]}–${winModel.training_seasons?.[1]}; held out ${Number(winModel.holdout_team_seasons).toLocaleString()} team-seasons from ${winModel.holdout_seasons?.[0]}–${winModel.holdout_seasons?.[1]}. Holdout mean absolute error: ${Number.isFinite(holdoutMae) ? holdoutMae.toFixed(1) : "—"} wins.</p>
             <p class="projection-validation">Weights are fitted together, so a negative coefficient describes the independent association after overlapping stats are accounted for; it does not mean the stat is bad by itself.</p>
         </details>
+        <button type="button" class="play-again-button" id="playAgainButton">PLAY AGAIN</button>
     `;
+    document.getElementById("playAgainButton")
+        .addEventListener("click", startNewRun);
+}
+
+function startNewRun() {
+    selectedPlayers = Object.fromEntries(positions.map(position => [position, null]));
+    activePlayer = null;
+    selectedGroup = null;
+    rerollsLeft = { team: 1, decade: 1 };
+
+    const hero = document.querySelector(".hero");
+    hero.appendChild(document.getElementById("homeLineup"));
+    document.getElementById("playerSection")?.remove();
+    hero.hidden = false;
+
+    teamNameElement.textContent = "???";
+    teamDecadeElement.textContent = "SPIN TO REVEAL";
+    spinResult.classList.remove("revealed");
+    spinButton.disabled = teamGroups.length === 0;
+    spinButton.textContent = teamGroups.length === 0 ? "LOADING DATABASE..." : "SPIN THE WHEEL";
+    document.getElementById("lineupInstruction").textContent = "Spin to choose your first player.";
+    renderLineup();
+    hero.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 

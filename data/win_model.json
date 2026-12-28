@@ -1,7 +1,7 @@
 {
-  "model": "ridge_linear_team_wins_from_five_starters_v2",
+  "model": "extension_calibrated_team_wins_from_five_starters_v3",
   "target": "82-game equivalent wins = 82 * seasonWins / (seasonWins + seasonLosses)",
-  "training": "NBA regular-season player game logs; each team-season represented by its five players with the most starts; player stats averaged over starts; team wins target from TeamStatisticsExtended.csv; chronological final-three-season holdout.",
+  "training": "NBA regular-season player game logs; each team-season represented by its five players with the most starts; the five individual Draft Advisor win estimates are summed, then calibrated to team wins with advanced stats; chronological final-three-season holdout.",
   "training_seasons": [
     1997,
     2023
@@ -12,90 +12,85 @@
     2026
   ],
   "holdout_team_seasons": 75,
-  "holdout_mae_wins": 2.991,
-  "holdout_rmse_wins": 3.854,
-  "training_mae_wins": 3.296,
+  "holdout_mae_wins": 4.365,
+  "holdout_rmse_wins": 5.456,
+  "training_mae_wins": 5.416,
   "holdout_mean_baseline_mae_wins": 11.167,
   "ridge_penalty": 2.0,
-  "constraints": "Coefficients are fitted on standardized features. Blocks and steals are each constrained to at least twice the rebound coefficient; rebounds are at least the points coefficient. Other positive metrics have a small positive floor; defensive rating is reversed.",
+  "constraints": "The extension player-win total is kept as the box-score baseline with a fixed coefficient of 1. Advanced-stat adjustments are fitted on standardized features with small positive floors; defensive rating is reversed.",
+  "extension_source": "82-0-draft-advisor/content.js",
+  "extension_formula": {
+    "score": {
+      "points": 0.32521,
+      "reboundsTotal": 0.7239,
+      "assists": 0.58465,
+      "steals": 0.53248,
+      "blocks": 0.87274,
+      "intercept": 5.30583
+    },
+    "playerWins": {
+      "score": 0.81916,
+      "intercept": -8.58778
+    }
+  },
   "features": {
-    "points": {
-      "mean": 67.01883412089711,
-      "std": 10.834641016938011,
-      "coefficient_standardized": 0.08
-    },
-    "reboundsTotal": {
-      "mean": 26.1763413340637,
-      "std": 4.029487132853601,
-      "coefficient_standardized": 0.16
-    },
-    "assists": {
-      "mean": 14.987132652865848,
-      "std": 3.2836818273675745,
-      "coefficient_standardized": 0.05
-    },
-    "steals": {
-      "mean": 4.775270603177486,
-      "std": 0.9002395179142829,
-      "coefficient_standardized": 0.4
-    },
-    "blocks": {
-      "mean": 2.9148307215935243,
-      "std": 0.9982285139006767,
-      "coefficient_standardized": 0.4
+    "extensionPlayerWinsTotal": {
+      "mean": 23.591398531115544,
+      "std": 6.114085021907453,
+      "coefficient_standardized": 6.114085021907453
     },
     "fieldGoalsPercentage": {
       "mean": 2.30891475906286,
       "std": 0.11159276678581302,
-      "coefficient_standardized": 0.03
+      "coefficient_standardized": 0.01
     },
     "threePointersPercentage": {
       "mean": 1.4998112709484137,
       "std": 0.29885767441565214,
-      "coefficient_standardized": 0.03
+      "coefficient_standardized": 0.060212491611702564
     },
     "freeThrowsPercentage": {
       "mean": 3.8434213341651517,
       "std": 0.19793200057641067,
-      "coefficient_standardized": 0.1418861736173826
+      "coefficient_standardized": 0.5213841414167921
     },
     "estimatedDefensiveRating": {
       "mean": 104.6238097599944,
       "std": 4.542042664175948,
-      "coefficient_standardized": -9.659798690470994
+      "coefficient_standardized": -9.864905751079528
     },
     "estimatedOffensiveRating": {
       "mean": 105.4835272014155,
       "std": 4.718320416426939,
-      "coefficient_standardized": 9.372325179885378
+      "coefficient_standardized": 6.139587583369241
     },
     "usagePercentage": {
       "mean": 1.0035047373346226,
       "std": 0.06487196112531231,
-      "coefficient_standardized": 0.03
+      "coefficient_standardized": 0.01
     },
     "trueShootingPercentage": {
       "mean": 2.7419285432835485,
       "std": 0.1367613595674635,
-      "coefficient_standardized": 0.03
+      "coefficient_standardized": 0.01
     },
     "defensiveReboundPercentage": {
       "mean": 0.4785867922779115,
       "std": 0.1494112905744511,
-      "coefficient_standardized": 0.03
+      "coefficient_standardized": 0.01
     },
     "assistPercentage": {
       "mean": 0.7841030991965017,
       "std": 0.12767398008612074,
-      "coefficient_standardized": 0.03
+      "coefficient_standardized": 0.01
     },
     "playerImpactEstimate": {
       "mean": 0.5317673165531167,
       "std": 0.05601190439695103,
-      "coefficient_standardized": 0.03
+      "coefficient_standardized": 0.01
     }
   },
-  "intercept": 41.71999658669623,
+  "intercept": 41.7199965866963,
   "prediction_min": 0,
   "prediction_max": 82,
   "rounding": "nearest whole win; losses = 82 - wins"

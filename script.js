@@ -2,7 +2,7 @@
 const DATABASE_PATH = "data/historical_players.json";
 const ADVANCED_DATABASE_PATH = "data/advanced_stats.json";
 const CAREER_POSITION_ELIGIBILITY_PATH = "data/career_position_eligibility.json";
-const WIN_MODEL_PATH = "data/win_model.json";
+const WIN_MODEL_PATH = "data/win_model.json?v=extension-wins-v3";
 
 let teamGroups = [];
 let advancedDatabase = {};
@@ -355,9 +355,24 @@ function assignPlayer(position) {
     const eligible = careerPositionEligibility[String(activePlayer.personId)]?.positions || [];
     if (!eligible.includes(position)) return;
 
-    if (selectedPlayers[position]) return;
+    if (
+        selectedPlayers[position] &&
+        String(selectedPlayers[position].personId) !== String(activePlayer.personId)
+    ) return;
 
-    // Assign to the chosen position.
+    const playerId = String(activePlayer.personId);
+    for (const currentPosition of positions) {
+        const currentPlayer = selectedPlayers[currentPosition];
+        if (
+            currentPosition !== position &&
+            currentPlayer &&
+            String(currentPlayer.personId) === playerId
+        ) {
+            selectedPlayers[currentPosition] = null;
+        }
+    }
+
+    // Move an existing lineup player or add a new one to this position.
     selectedPlayers[position] = activePlayer;
 
     activePlayer = null;
@@ -393,27 +408,34 @@ function renderLineup() {
 
     slotsContainer.innerHTML = positions.map(position => {
         const player = selectedPlayers[position];
+        const canAssignToSlot = Boolean(
+            activePlayer &&
+            eligible.includes(position) &&
+            (!player || String(player.personId) === String(activePlayer.personId))
+        );
 
-        if (!player) {
-            const canAssign = Boolean(activePlayer && eligible.includes(position));
+        if (!player || canAssignToSlot) {
             return `
-                <${canAssign ? "button" : "div"}
-                    class="lineup-slot empty-slot ${canAssign ? "position-target" : ""}"
-                    ${canAssign ? `data-assign-position="${position}"` : ""}
-                    ${canAssign ? `aria-label="Assign ${escapeHTML(activePlayer.firstName)} ${escapeHTML(activePlayer.lastName)} to ${position}"` : ""}
+                <${canAssignToSlot ? "button" : "div"}
+                    class="lineup-slot ${player ? "filled-slot" : "empty-slot"} ${canAssignToSlot ? "position-target" : ""}"
+                    ${canAssignToSlot ? `data-assign-position="${position}"` : ""}
+                    ${canAssignToSlot ? `aria-label="Move ${escapeHTML(activePlayer.firstName)} ${escapeHTML(activePlayer.lastName)} to ${position}"` : ""}
                 >
                     <span class="slot-position">${position}</span>
-                    <span class="slot-plus">${canAssign ? "✓" : "+"}</span>
-                    <span class="slot-empty-text">${canAssign ? "ADD PLAYER" : "EMPTY SLOT"}</span>
-                </${canAssign ? "button" : "div"}>
+                    ${player ? `
+                        <span class="slot-player-name">${escapeHTML(player.firstName)}<br>${escapeHTML(player.lastName)}</span>
+                        <span class="slot-player-positions">${careerPositionEligibility[String(player.personId)]?.positions?.join(" · ") || ""}</span>
+                    ` : `
+                        <span class="slot-plus">${canAssignToSlot ? "✓" : "+"}</span>
+                        <span class="slot-empty-text">${canAssignToSlot ? "ADD PLAYER" : "EMPTY SLOT"}</span>
+                    `}
+                </${canAssignToSlot ? "button" : "div"}>
             `;
         }
 
         const playerPositions = careerPositionEligibility[String(player.personId)]?.positions || [];
 
-        const canReuse = playerPositions.some(
-            eligiblePosition => !selectedPlayers[eligiblePosition]
-        );
+        const canReuse = playerPositions.some(eligiblePosition => eligiblePosition !== position);
 
         return `
             <${canReuse ? "button" : "div"}
@@ -459,11 +481,7 @@ function renderLineup() {
 // ----------------------------------------
 
 const winFeatureInputs = {
-    points: { label: "PPG", read: p => p.averages?.points },
-    reboundsTotal: { label: "RPG", read: p => p.averages?.reboundsTotal },
-    assists: { label: "APG", read: p => p.averages?.assists },
-    steals: { label: "SPG", read: p => p.averages?.steals },
-    blocks: { label: "BPG", read: p => p.averages?.blocks },
+    extensionPlayerWinsTotal: { label: "EXT WINS", read: getExtensionPlayerWins },
     fieldGoalsPercentage: { label: "FG%", read: p => p.averages?.fieldGoalsPercentage == null ? null : p.averages.fieldGoalsPercentage / 100 },
     threePointersPercentage: { label: "3P%", read: p => p.averages?.threePointersPercentage == null ? null : p.averages.threePointersPercentage / 100 },
     freeThrowsPercentage: { label: "FT%", read: p => p.averages?.freeThrowsPercentage == null ? null : p.averages.freeThrowsPercentage / 100 },
@@ -477,11 +495,28 @@ const winFeatureInputs = {
 };
 
 const summedWinFeatures = new Set([
-    "points", "reboundsTotal", "assists", "steals", "blocks",
+    "extensionPlayerWinsTotal",
     "fieldGoalsPercentage", "threePointersPercentage", "freeThrowsPercentage",
     "usagePercentage", "trueShootingPercentage", "defensiveReboundPercentage",
     "assistPercentage", "playerImpactEstimate"
 ]);
+
+function getExtensionPlayerWins(player) {
+    const formula = winModel?.extension_formula;
+    const stats = player.averages;
+    if (!formula || !stats) return null;
+
+    const score = formula.score.points * Number(stats.points || 0) +
+        formula.score.reboundsTotal * Number(stats.reboundsTotal || 0) +
+        formula.score.assists * Number(stats.assists || 0) +
+        formula.score.steals * Number(stats.steals || 0) +
+        formula.score.blocks * Number(stats.blocks || 0) +
+        formula.score.intercept;
+
+    return Math.max(0, Math.min(82,
+        formula.playerWins.score * score + formula.playerWins.intercept
+    ));
+}
 
 function calculateLineupWins() {
     if (!winModel?.features) return null;
@@ -541,7 +576,9 @@ function renderLineupProjection(filled) {
         <p class="projection-caption">Data-trained estimate for this five. Actual results depend on minutes, bench depth, health, and how players fit together.</p>
         <details class="projection-details">
             <summary>How the estimate and stat weights work</summary>
-            <p>Each weight below is the model’s change in projected wins for a one-standard-deviation increase in that feature, with the other features held constant. Percentage and box-score features are summed across the five; offensive and defensive ratings are averaged. Missing advanced stats are treated as neutral.</p>
+            <p>The base score sums the five individual player-win estimates from your Draft Advisor. The model calibrates that total to real team seasons and adds advanced-stat adjustments. Percentage and contribution stats are summed across the five; offensive and defensive ratings are averaged. Missing advanced stats are treated as neutral.</p>
+            <p class="projection-validation">Draft Advisor base: score = 0.32521·PPG + 0.72390·RPG + 0.58465·APG + 0.53248·SPG + 0.87274·BPG + 5.30583; player wins = clamp(0.81916·score − 8.58778, 0, 82).</p>
+            <p>Each listed weight is the change in projected team wins for a one-standard-deviation increase in that feature, with the other features held constant.</p>
             <ul class="projection-weights">${coefficients}</ul>
             <p class="projection-validation">Trained on ${Number(winModel.training_team_seasons).toLocaleString()} team-seasons from ${winModel.training_seasons?.[0]}–${winModel.training_seasons?.[1]}; held out ${Number(winModel.holdout_team_seasons).toLocaleString()} team-seasons from ${winModel.holdout_seasons?.[0]}–${winModel.holdout_seasons?.[1]}. Holdout mean absolute error: ${Number.isFinite(holdoutMae) ? holdoutMae.toFixed(1) : "—"} wins.</p>
             <p class="projection-validation">Weights are fitted together, so a negative coefficient describes the independent association after overlapping stats are accounted for; it does not mean the stat is bad by itself.</p>

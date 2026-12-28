@@ -328,7 +328,7 @@ function assignPlayer(position) {
     spinButton.textContent = full ? "STARTING FIVE COMPLETE" : "SPIN AGAIN";
     document.getElementById("lineupInstruction").textContent = full
         ? "Your starting five is locked in."
-        : "Spin again to choose your next player.";
+        : "Spin again for a roster, or click a filled eligible slot to use that player again.";
     document.querySelector(".hero").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -367,8 +367,15 @@ function renderLineup() {
 
         const playerPositions = careerPositionEligibility[String(player.personId)]?.positions || [];
 
+        const canReuse = playerPositions.some(
+            eligiblePosition => !selectedPlayers[eligiblePosition]
+        );
+
         return `
-            <div class="lineup-slot filled-slot">
+            <${canReuse ? "button" : "div"}
+                class="lineup-slot filled-slot ${canReuse ? "reusable-slot" : ""}"
+                ${canReuse ? `data-reuse-player="${position}" aria-label="Use ${escapeHTML(player.firstName)} ${escapeHTML(player.lastName)} in another eligible position"` : ""}
+            >
                 <span class="slot-position">${position}</span>
 
                 <span class="slot-player-name">
@@ -376,7 +383,7 @@ function renderLineup() {
                     ${escapeHTML(player.lastName)}
                 </span>
                 <span class="slot-player-positions">${playerPositions.join(" · ")}</span>
-            </div>
+            </${canReuse ? "button" : "div"}>
         `;
     }).join("");
 
@@ -392,6 +399,13 @@ function renderLineup() {
     slotsContainer.querySelectorAll("[data-assign-position]")
         .forEach(button => button.addEventListener("click", () => {
             assignPlayer(button.dataset.assignPosition);
+        }));
+
+    slotsContainer.querySelectorAll("[data-reuse-player]")
+        .forEach(button => button.addEventListener("click", () => {
+            activePlayer = selectedPlayers[button.dataset.reusePlayer];
+            renderLineup();
+            displaySelection(selectedGroup);
         }));
 }
 

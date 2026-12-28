@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>82-0 | Build Your Dynasty</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">82<span>-0</span></div>
+        <div class="nav-tagline">BUILD YOUR DYNASTY.</div>
+    </header>
+
+    <main>
+
+        <section class="hero">
+
+            <p class="eyebrow">THE ULTIMATE NBA LINEUP BUILDER</p>
+
+            <h1>
+                FIVE PLAYERS.<br>
+                <span>82 GAMES.</span>
+            </h1>
+
+            <p class="hero-description">
+                Spin for a franchise. Pick your five. Build a dynasty.
+            </p>
+
+            <div class="spin-section">
+
+                <div class="spin-result" id="spinResult">
+
+                    <div class="result-label">
+                        YOUR DESTINY AWAITS
+                    </div>
+
+                    <div class="result-team" id="teamName">
+                        ???
+                    </div>
+
+                    <div class="result-decade" id="teamDecade">
+                        SPIN TO REVEAL
+                    </div>
+
+                </div>
+
+                <button id="spinButton" class="spin-button">
+                    SPIN THE WHEEL
+                </button>
+
+                <p class="spin-caption">
+                    One random NBA franchise. One random decade.
+                </p>
+
+            </div>
+
+            <section class="lineup-section home-lineup" id="homeLineup" aria-live="polite">
+                <div class="lineup-heading">
+                    <div>
+                        <p class="player-eyebrow">YOUR DYNASTY</p>
+                        <h3>YOUR STARTING FIVE</h3>
+                    </div>
+                    <span id="lineupCount">0 / 5 FILLED</span>
+                </div>
+                <div class="lineup-slots" id="lineupSlots"></div>
+                <p class="lineup-instruction" id="lineupInstruction">Spin to choose your first player.</p>
+                <div class="lineup-projection" id="lineupProjection" hidden aria-live="polite"></div>
+            </section>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>82-0 © 2026 | BUILT FOR BASKETBALL FANS.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

@@ -180,6 +180,7 @@ function displaySelection(group) {
 
 function renderPlayerSection() {
     let section = document.getElementById("playerSection");
+    const lineup = document.getElementById("homeLineup");
 
     if (!section) {
         section = document.createElement("section");
@@ -249,8 +250,7 @@ function renderPlayerSection() {
         </div>
     `;
 
-    document.getElementById("selectionLineupHost")
-        .appendChild(document.getElementById("homeLineup"));
+    document.getElementById("selectionLineupHost").appendChild(lineup);
 
     const rerollTeamButton = document.getElementById("rerollTeamButton");
     const rerollDecadeButton = document.getElementById("rerollDecadeButton");

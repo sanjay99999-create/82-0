@@ -205,7 +205,7 @@ function renderPlayerSection() {
         <div id="selectionLineupHost"></div>
 
         <div class="reroll-controls" aria-label="Roster rerolls">
-            <p>One free reroll for the team and one for the decade. Assign a player to refresh both.</p>
+            <p>For this starting five: one team reroll and one decade reroll total.</p>
             <button type="button" id="rerollTeamButton">CHANGE TEAM</button>
             <button type="button" id="rerollDecadeButton">CHANGE DECADE</button>
         </div>
@@ -361,7 +361,6 @@ function assignPlayer(position) {
     selectedPlayers[position] = activePlayer;
 
     activePlayer = null;
-    rerollsLeft = { team: 1, decade: 1 };
 
     renderLineup();
     const hero = document.querySelector(".hero");

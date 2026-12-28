@@ -361,6 +361,12 @@ function assignPlayer(position) {
     ) return;
 
     const playerId = String(activePlayer.personId);
+    const previousPosition = positions.find(currentPosition =>
+        currentPosition !== position &&
+        selectedPlayers[currentPosition] &&
+        String(selectedPlayers[currentPosition].personId) === playerId
+    );
+    const playerName = `${activePlayer.firstName} ${activePlayer.lastName}`;
     for (const currentPosition of positions) {
         const currentPlayer = selectedPlayers[currentPosition];
         if (
@@ -387,7 +393,9 @@ function assignPlayer(position) {
     spinButton.textContent = full ? "STARTING FIVE COMPLETE" : "SPIN AGAIN";
     document.getElementById("lineupInstruction").textContent = full
         ? "Your starting five is locked in."
-        : "Spin again for a roster, or click a filled eligible slot to use that player again.";
+        : previousPosition
+            ? `${playerName} moved to ${position}; ${previousPosition} is open. Spin again to choose another player for that slot.`
+            : "Spin again for a roster, or click a filled eligible slot to move that player and open their old position.";
     document.querySelector(".hero").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 

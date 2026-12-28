@@ -20,6 +20,7 @@ let selectedPlayers = {
 let activePlayer = null;
 let sortColumn = "points";
 let sortDirection = "desc";
+let rerollsLeft = { team: 1, decade: 1 };
 
 const positions = ["PG", "SG", "SF", "PF", "C"];
 
@@ -202,6 +203,12 @@ function renderPlayerSection() {
 
         <div id="selectionLineupHost"></div>
 
+        <div class="reroll-controls" aria-label="Roster rerolls">
+            <p>One free reroll for the team and one for the decade. Assign a player to refresh both.</p>
+            <button type="button" id="rerollTeamButton">CHANGE TEAM</button>
+            <button type="button" id="rerollDecadeButton">CHANGE DECADE</button>
+        </div>
+
         <div class="player-controls">
             <input
                 type="text"
@@ -244,6 +251,16 @@ function renderPlayerSection() {
 
     document.getElementById("selectionLineupHost")
         .appendChild(document.getElementById("homeLineup"));
+
+    const rerollTeamButton = document.getElementById("rerollTeamButton");
+    const rerollDecadeButton = document.getElementById("rerollDecadeButton");
+    rerollTeamButton.textContent = `CHANGE TEAM (${rerollsLeft.team} LEFT)`;
+    rerollDecadeButton.textContent = `CHANGE DECADE (${rerollsLeft.decade} LEFT)`;
+    rerollTeamButton.disabled = rerollsLeft.team < 1 || getRerollCandidates("team").length === 0;
+    rerollDecadeButton.disabled = rerollsLeft.decade < 1 || getRerollCandidates("decade").length === 0;
+    rerollTeamButton.addEventListener("click", () => rerollSelection("team"));
+    rerollDecadeButton.addEventListener("click", () => rerollSelection("decade"));
+
     document.getElementById("lineupInstruction").textContent =
         "Choose a player, then click one of their highlighted open positions.";
 
@@ -288,6 +305,33 @@ function renderPlayerSection() {
     });
 }
 
+function getRerollCandidates(kind) {
+    if (!selectedGroup) return [];
+
+    return teamGroups.filter(group => {
+        if (kind === "decade") {
+            return String(group.teamId) === String(selectedGroup.teamId) &&
+                group.decade !== selectedGroup.decade;
+        }
+
+        return group.decade === selectedGroup.decade &&
+            String(group.teamId) !== String(selectedGroup.teamId);
+    });
+}
+
+function rerollSelection(kind) {
+    if (!rerollsLeft[kind]) return;
+
+    const candidates = getRerollCandidates(kind);
+    if (candidates.length === 0) return;
+
+    rerollsLeft[kind] -= 1;
+    selectedGroup = candidates[Math.floor(Math.random() * candidates.length)];
+    activePlayer = null;
+    renderLineup();
+    displaySelection(selectedGroup);
+}
+
 
 // ----------------------------------------
 // SELECT PLAYER FOR A STARTING FIVE SLOT
@@ -317,6 +361,7 @@ function assignPlayer(position) {
     selectedPlayers[position] = activePlayer;
 
     activePlayer = null;
+    rerollsLeft = { team: 1, decade: 1 };
 
     renderLineup();
     const hero = document.querySelector(".hero");

@@ -294,12 +294,6 @@ function renderPlayerSection() {
 // ----------------------------------------
 
 function selectPlayerForLineup(player) {
-    const alreadySelected = positions.some(position =>
-        selectedPlayers[position] &&
-        String(selectedPlayers[position].personId) === String(player.personId)
-    );
-    if (alreadySelected) return;
-
     activePlayer = player;
     renderLineup();
     renderPlayerRows();
@@ -317,9 +311,6 @@ function assignPlayer(position) {
     const eligible = careerPositionEligibility[String(activePlayer.personId)]?.positions || [];
     if (!eligible.includes(position)) return;
 
-    const playerId = String(activePlayer.personId);
-
-    if (positions.some(pos => selectedPlayers[pos] && String(selectedPlayers[pos].personId) === playerId)) return;
     if (selectedPlayers[position]) return;
 
     // Assign to the chosen position.

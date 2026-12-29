@@ -603,15 +603,17 @@ async function shareLineup() {
     const text = lineupShareMessage();
     try {
         if (navigator.share) {
-            await navigator.share({ title: "My 82-0 Starting Five", text, url });
-        } else {
-            await navigator.clipboard.writeText(`${text}\n\nBuild yours: ${url}`);
-            document.getElementById("shareStatus").textContent = "Team copied to clipboard.";
+            try {
+                await navigator.share({ title: "My 82-0 Starting Five", text, url });
+                return;
+            } catch (error) {
+                if (error.name === "AbortError") return;
+            }
         }
+        await navigator.clipboard.writeText(`${text}\n\nBuild yours: ${url}`);
+        document.getElementById("shareStatus").textContent = "Team copied to clipboard.";
     } catch (error) {
-        if (error.name !== "AbortError") {
-            document.getElementById("shareStatus").textContent = "Sharing is unavailable in this browser.";
-        }
+        document.getElementById("shareStatus").textContent = "Sharing and clipboard are unavailable in this browser.";
     }
 }
 

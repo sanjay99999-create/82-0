@@ -221,6 +221,18 @@ function renderPlayerSection() {
                 placeholder="Search players..."
                 autocomplete="off"
             >
+            <select id="mobileSort" aria-label="Sort players">
+                <option value="points">Sort: PPG</option>
+                <option value="reboundsTotal">Sort: RPG</option>
+                <option value="assists">Sort: APG</option>
+                <option value="steals">Sort: SPG</option>
+                <option value="blocks">Sort: BPG</option>
+                <option value="fieldGoalsPercentage">Sort: FG%</option>
+                <option value="threePointersPercentage">Sort: 3P%</option>
+                <option value="freeThrowsPercentage">Sort: FT%</option>
+                <option value="defRtg">Sort: DEF RTG</option>
+                <option value="offRtg">Sort: OFF RTG</option>
+            </select>
             <span id="playerResultCount"></span>
         </div>
 
@@ -270,6 +282,13 @@ function renderPlayerSection() {
 
     document.getElementById("playerSearch")
         .addEventListener("input", renderPlayerRows);
+
+    document.getElementById("mobileSort")
+        .addEventListener("change", event => {
+            sortColumn = event.target.value;
+            sortDirection = "desc";
+            renderPlayerRows();
+        });
 
     section.querySelectorAll("th[data-sort]").forEach(header => {
         header.addEventListener("click", () => {
@@ -564,7 +583,42 @@ function calculateLineupWins() {
         prediction += ((imputedTotal - mean) / std) * Number(modelFeature.coefficient_standardized || 0);
     }
 
-    return Math.max(0, Math.min(82, Math.round(prediction)));
+    // Keep some headroom at the top end so the model has to clear 82
+    // projected wins before a rounded prediction can become a perfect season.
+    const tougherHighEnd = prediction - 0.55 * Math.max(0, prediction - 81);
+    return Math.max(0, Math.min(82, Math.round(tougherHighEnd)));
+}
+
+function lineupShareMessage() {
+    const wins = calculateLineupWins();
+    const roster = positions.map(position => {
+        const player = selectedPlayers[position];
+        return `${position}: ${player.firstName} ${player.lastName}`;
+    }).join("\n");
+    return `My 82-0 starting five${selectedGroup ? ` — ${selectedGroup.teamName}, ${selectedGroup.decade}s` : ""}\nProjected record: ${wins}–${82 - wins}\n\n${roster}`;
+}
+
+async function shareLineup() {
+    const url = `${window.location.origin}${window.location.pathname}`;
+    const text = lineupShareMessage();
+    try {
+        if (navigator.share) {
+            await navigator.share({ title: "My 82-0 Starting Five", text, url });
+        } else {
+            await navigator.clipboard.writeText(`${text}\n\nBuild yours: ${url}`);
+            document.getElementById("shareStatus").textContent = "Team copied to clipboard.";
+        }
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            document.getElementById("shareStatus").textContent = "Sharing is unavailable in this browser.";
+        }
+    }
+}
+
+function shareOnWhatsApp() {
+    const url = `${window.location.origin}${window.location.pathname}`;
+    const message = `${lineupShareMessage()}\n\nBuild yours: ${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 }
 
 function renderLineupProjection(filled) {
@@ -602,9 +656,19 @@ function renderLineupProjection(filled) {
             <ul class="projection-weights">${coefficients}</ul>
             <p class="projection-validation">Trained on ${Number(winModel.training_team_seasons).toLocaleString()} team-seasons from ${winModel.training_seasons?.[0]}–${winModel.training_seasons?.[1]}; held out ${Number(winModel.holdout_team_seasons).toLocaleString()} team-seasons from ${winModel.holdout_seasons?.[0]}–${winModel.holdout_seasons?.[1]}. Holdout mean absolute error: ${Number.isFinite(holdoutMae) ? holdoutMae.toFixed(1) : "—"} wins.</p>
             <p class="projection-validation">Weights are fitted together, so a negative coefficient describes the independent association after overlapping stats are accounted for; it does not mean the stat is bad by itself.</p>
+            <p class="projection-validation">Perfect seasons are harder to reach: predictions near 82 wins are gently discounted before rounding.</p>
         </details>
+        <div class="share-actions">
+            <button type="button" class="share-button" id="shareLineupButton">SHARE TEAM</button>
+            <button type="button" class="share-button whatsapp-share-button" id="whatsappShareButton">SHARE TO WHATSAPP</button>
+        </div>
+        <p class="share-status" id="shareStatus" aria-live="polite"></p>
         <button type="button" class="play-again-button" id="playAgainButton">PLAY AGAIN</button>
     `;
+    document.getElementById("shareLineupButton")
+        .addEventListener("click", shareLineup);
+    document.getElementById("whatsappShareButton")
+        .addEventListener("click", shareOnWhatsApp);
     document.getElementById("playAgainButton")
         .addEventListener("click", startNewRun);
 }
@@ -732,28 +796,28 @@ function renderPlayerRows() {
                     <br><span class="player-position-list">${eligiblePositions.length ? eligiblePositions.join(" · ") : "NO VERIFIED POSITIONS"}</span>
                 </td>
 
-                <td class="tenure-cell">
+                <td class="tenure-cell" data-label="Seasons">
                     ${escapeHTML(player.teamTenure || "—")}
                 </td>
 
-                <td>${format(player.gamesPlayed)}</td>
-                <td>${format(stats.points)}</td>
-                <td>${format(stats.reboundsTotal)}</td>
-                <td>${format(stats.assists)}</td>
-                <td>${format(stats.steals)}</td>
-                <td>${format(stats.blocks)}</td>
+                <td data-label="GP">${format(player.gamesPlayed)}</td>
+                <td data-label="PPG">${format(stats.points)}</td>
+                <td data-label="RPG">${format(stats.reboundsTotal)}</td>
+                <td data-label="APG">${format(stats.assists)}</td>
+                <td data-label="SPG">${format(stats.steals)}</td>
+                <td data-label="BPG">${format(stats.blocks)}</td>
 
-                <td>${format(stats.fieldGoalsPercentage)}</td>
-                <td>${format(stats.threePointersPercentage)}</td>
-                <td>${format(stats.freeThrowsPercentage)}</td>
+                <td data-label="FG%">${format(stats.fieldGoalsPercentage)}</td>
+                <td data-label="3P%">${format(stats.threePointersPercentage)}</td>
+                <td data-label="FT%">${format(stats.freeThrowsPercentage)}</td>
 
-                <td>${format(advanced.defRtg)}</td>
-                <td>${format(advanced.offRtg)}</td>
-                <td>${formatPercentage(advanced.usagePct)}</td>
-                <td>${formatPercentage(advanced.trueShootingPct)}</td>
-                <td>${formatPercentage(advanced.defReboundPct)}</td>
-                <td>${formatPercentage(advanced.assistPct)}</td>
-                <td>${formatPercentage(advanced.pie)}</td>
+                <td data-label="DEF RTG">${format(advanced.defRtg)}</td>
+                <td data-label="OFF RTG">${format(advanced.offRtg)}</td>
+                <td data-label="USG%">${formatPercentage(advanced.usagePct)}</td>
+                <td data-label="TS%">${formatPercentage(advanced.trueShootingPct)}</td>
+                <td data-label="DREB%">${formatPercentage(advanced.defReboundPct)}</td>
+                <td data-label="AST%">${formatPercentage(advanced.assistPct)}</td>
+                <td data-label="PIE">${formatPercentage(advanced.pie)}</td>
             </tr>
         `;
     }).join("");

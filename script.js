@@ -18,6 +18,7 @@ let selectedPlayers = {
 };
 
 let activePlayer = null;
+let awaitingPlayerPick = false;
 let sortColumn = "points";
 let sortDirection = "desc";
 let rerollsLeft = { team: 1, decade: 1 };
@@ -111,11 +112,14 @@ function getAdvancedStats(player, group = selectedGroup) {
 // ----------------------------------------
 
 function spin() {
+    if (awaitingPlayerPick) return;
+
     if (teamGroups.length === 0) {
         loadDatabase();
         return;
     }
 
+    awaitingPlayerPick = true;
     spinButton.disabled = true;
     spinButton.textContent = "SPINNING...";
 
@@ -142,8 +146,8 @@ function spin() {
 
             displaySelection(finalGroup);
 
-            spinButton.disabled = positions.every(position => selectedPlayers[position]);
-            spinButton.textContent = spinButton.disabled ? "STARTING FIVE COMPLETE" : "SPIN AGAIN";
+            spinButton.disabled = true;
+            spinButton.textContent = "PICK A PLAYER";
 
             console.log("Selected:", finalGroup);
         }
@@ -382,6 +386,7 @@ function assignPlayer(position) {
     selectedPlayers[position] = activePlayer;
 
     activePlayer = null;
+    awaitingPlayerPick = false;
 
     renderLineup();
     if (previousPosition) {
@@ -607,6 +612,7 @@ function renderLineupProjection(filled) {
 function startNewRun() {
     selectedPlayers = Object.fromEntries(positions.map(position => [position, null]));
     activePlayer = null;
+    awaitingPlayerPick = false;
     selectedGroup = null;
     rerollsLeft = { team: 1, decade: 1 };
 

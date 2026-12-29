@@ -384,6 +384,10 @@ function assignPlayer(position) {
     ) return;
 
     const playerId = String(activePlayer.personId);
+    const isNewPlayer = !positions.some(currentPosition =>
+        selectedPlayers[currentPosition] &&
+        String(selectedPlayers[currentPosition].personId) === playerId
+    );
     const previousPosition = positions.find(currentPosition =>
         currentPosition !== position &&
         selectedPlayers[currentPosition] &&
@@ -405,15 +409,19 @@ function assignPlayer(position) {
     selectedPlayers[position] = activePlayer;
 
     activePlayer = null;
-    awaitingPlayerPick = false;
+    // A position swap is not a new pick. Keep the current spin locked until
+    // a player who is not already in the starting five is added.
+    if (isNewPlayer) awaitingPlayerPick = false;
 
     renderLineup();
-    if (previousPosition) {
+    if (!isNewPlayer) {
         renderPlayerRows();
-        spinButton.disabled = false;
-        spinButton.textContent = "SPIN AGAIN";
+        spinButton.disabled = awaitingPlayerPick;
+        spinButton.textContent = awaitingPlayerPick ? "PICK A PLAYER" : "SPIN AGAIN";
         document.getElementById("lineupInstruction").textContent =
-            `${playerName} moved to ${position}; ${previousPosition} is open. Choose another player below to fill it.`;
+            previousPosition
+                ? `${playerName} moved to ${position}; ${previousPosition} is open. Choose a new player below to unlock the next spin.`
+                : `${playerName} is already in ${position}. Choose a new player below to unlock the next spin.`;
         return;
     }
 

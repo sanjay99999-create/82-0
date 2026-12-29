@@ -583,9 +583,9 @@ function calculateLineupWins() {
         prediction += ((imputedTotal - mean) / std) * Number(modelFeature.coefficient_standardized || 0);
     }
 
-    // Keep some headroom at the top end so the model has to clear 82
-    // projected wins before a rounded prediction can become a perfect season.
-    const tougherHighEnd = prediction - 0.55 * Math.max(0, prediction - 81);
+    // Compress only the optimistic end of the estimate. A raw prediction must
+    // reach about 84.3 wins before rounding can produce an 82-0 record.
+    const tougherHighEnd = prediction - 0.65 * Math.max(0, prediction - 80);
     return Math.max(0, Math.min(82, Math.round(tougherHighEnd)));
 }
 
@@ -656,7 +656,7 @@ function renderLineupProjection(filled) {
             <ul class="projection-weights">${coefficients}</ul>
             <p class="projection-validation">Trained on ${Number(winModel.training_team_seasons).toLocaleString()} team-seasons from ${winModel.training_seasons?.[0]}–${winModel.training_seasons?.[1]}; held out ${Number(winModel.holdout_team_seasons).toLocaleString()} team-seasons from ${winModel.holdout_seasons?.[0]}–${winModel.holdout_seasons?.[1]}. Holdout mean absolute error: ${Number.isFinite(holdoutMae) ? holdoutMae.toFixed(1) : "—"} wins.</p>
             <p class="projection-validation">Weights are fitted together, so a negative coefficient describes the independent association after overlapping stats are accounted for; it does not mean the stat is bad by itself.</p>
-            <p class="projection-validation">Perfect seasons are harder to reach: predictions near 82 wins are gently discounted before rounding.</p>
+            <p class="projection-validation">Perfect seasons are harder to reach: predictions above 80 wins are gently discounted, so the raw estimate must reach about 84 wins before rounding to 82–0.</p>
         </details>
         <div class="share-actions">
             <button type="button" class="share-button" id="shareLineupButton">SHARE TEAM</button>

@@ -1316,3 +1316,17 @@ footer {
         grid-column: 1 / -1;
     }
 }
+
+/* Mobile table cards must not inherit the desktop sticky columns. */
+@media (max-width: 700px) {
+    .player-table th:first-child,
+    .player-table td:first-child,
+    .player-table th:nth-child(2),
+    .player-table td:nth-child(2) {
+        position: static !important;
+        left: auto !important;
+        z-index: auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+}

@@ -3,83 +3,89 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#07090d">
+    <meta name="description" content="Spin a random NBA franchise and decade, draft one player per spin, and build a starting five that can go 82-0.">
     <title>82-0 | Build Your Dynasty</title>
-    <link rel="stylesheet" href="style.css?v=share-fallback-v10">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23ff8a1f'/%3E%3Cpath d='M3 32h58M32 3v58M12 11c9 9 9 33 0 42M52 11c-9 9-9 33 0 42' fill='none' stroke='%231b0e02' stroke-width='4'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="style.css?v=play-as-v1">
 </head>
 
-<body>
+<body data-view="board" data-filled="0">
 
-    <header class="navbar">
-        <div class="logo">82<span>-0</span></div>
-        <div class="nav-tagline">BUILD YOUR DYNASTY.</div>
+    <header class="topbar">
+        <div class="logo" aria-label="82-0">82<span>-0</span></div>
+        <p class="topbar-tagline">Build your dynasty</p>
     </header>
 
-    <main>
+    <main class="app">
 
-        <section class="hero">
+        <div class="main-col" id="mainColumn">
 
-            <p class="eyebrow">THE ULTIMATE NBA LINEUP BUILDER</p>
-
-            <h1>
-                FIVE PLAYERS.<br>
-                <span>82 GAMES.</span>
-            </h1>
-
-            <p class="hero-description">
-                Spin for a franchise. Pick your five. Build a dynasty.
-            </p>
-
-            <div class="spin-section">
-
-                <div class="spin-result" id="spinResult">
-
-                    <div class="result-label">
-                        YOUR DESTINY AWAITS
-                    </div>
-
-                    <div class="result-team" id="teamName">
-                        ???
-                    </div>
-
-                    <div class="result-decade" id="teamDecade">
-                        SPIN TO REVEAL
-                    </div>
-
-                </div>
-
-                <button id="spinButton" class="spin-button">
-                    SPIN THE WHEEL
-                </button>
-
-                <p class="spin-caption">
-                    One random NBA franchise. One random decade.
-                </p>
-
-            </div>
-
-            <section class="lineup-section home-lineup" id="homeLineup" aria-live="polite">
-                <div class="lineup-heading">
-                    <div>
-                        <p class="player-eyebrow">YOUR DYNASTY</p>
-                        <h3>YOUR STARTING FIVE</h3>
-                    </div>
-                    <span id="lineupCount">0 / 5 FILLED</span>
-                </div>
-                <div class="lineup-slots" id="lineupSlots"></div>
-                <p class="lineup-instruction" id="lineupInstruction">Spin to choose your first player.</p>
-                <div class="lineup-projection" id="lineupProjection" hidden aria-live="polite"></div>
+            <section class="intro" aria-labelledby="introTitle">
+                <p class="eyebrow">The NBA lineup game</p>
+                <h1 id="introTitle">Five players.<br><span>82 games.</span></h1>
             </section>
 
-        </section>
+            <section class="scoreboard" id="spinResult">
+                <p class="scoreboard-top"><span class="live-dot" aria-hidden="true"></span><span id="pickLabel">Pick 1 of 5</span></p>
+                <div class="result-team" id="teamName">???</div>
+                <div class="result-decade"><span class="result-decade-text" id="teamDecade">SPIN TO REVEAL</span></div>
+            </section>
+
+            <section class="team-pick" id="teamPick" aria-label="Your team"></section>
+
+            <div class="spin-dock">
+                <button id="spinButton" class="spin-button" type="button">SPIN THE WHEEL</button>
+            </div>
+
+            <section class="projection" id="lineupProjection" hidden aria-live="polite"></section>
+
+            <section class="season" id="seasonResults" hidden aria-labelledby="seasonTitle"></section>
+
+        </div>
+
+        <aside class="side-col">
+
+            <section class="court-card" id="homeLineup" aria-labelledby="courtTitle">
+                <div class="court-head">
+                    <div>
+                        <p class="eyebrow" id="courtTeam">Your dynasty</p>
+                        <h2 id="courtTitle">Starting five</h2>
+                    </div>
+                    <span class="lineup-count" id="lineupCount">0/5</span>
+                </div>
+                <div class="court">
+                    <svg class="court-lines" viewBox="0 0 500 470" aria-hidden="true" focusable="false">
+                        <rect class="paint" x="170" y="280" width="160" height="190"/>
+                        <path d="M0 1.5H500"/>
+                        <path d="M190 0A60 60 0 0 0 310 0"/>
+                        <path d="M30 470V328A237.5 237.5 0 0 1 470 328V470"/>
+                        <path d="M190 280A60 60 0 0 1 310 280"/>
+                        <path class="dashed" d="M190 280A60 60 0 0 0 310 280"/>
+                        <path d="M210 430V417.5A40 40 0 0 1 290 417.5V430"/>
+                        <path d="M160 400h10M160 370h10M160 340h10M160 310h10M330 400h10M330 370h10M330 340h10M330 310h10"/>
+                        <path class="board" d="M220 430H280"/>
+                        <circle class="rim" cx="250" cy="417.5" r="7.5"/>
+                        <text x="250" y="42" text-anchor="middle">82-0</text>
+                    </svg>
+                    <div class="court-spots" id="lineupSlots"></div>
+                </div>
+                <p class="lineup-instruction" id="lineupInstruction">Spin to choose your first player.</p>
+            </section>
+
+        </aside>
 
     </main>
 
-    <footer>
-        <p>82-0 © 2026 | BUILT FOR BASKETBALL FANS.</p>
-    </footer>
+    <div class="place-sheet" id="placeSheet" hidden role="dialog" aria-label="Choose a position"></div>
 
-    <script src="script.js?v=spin-lock-v11"></script>
+    <footer class="footer">82-0 © 2026 · Built for basketball fans</footer>
+
+    <script src="script.js?v=play-as-v1"></script>
 
 </body>
 </html>
